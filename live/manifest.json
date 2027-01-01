@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "cardVersion": "2.55",
-  "revision": "20270101-1629",
-  "releaseNotes": "v2.55 全员67位原著魔女高辨识度OC立绘与正文头像大升级（8位伟大/核心魔女与16位大幅重塑角色纯新替换＋43位风格衔接角色新旧图库追加合并＋陈丽谷独立词条＋66份人物世界书同步更新）",
+  "cardVersion": "2.56",
+  "revision": "20270101-1708",
+  "releaseNotes": "v2.56 战斗盘触发全面修复（补齐嵌套敌方数组/RFC6902插入/宽容布尔判别/一键拉起战盘）+ 哈迪斯水晶棱面事件卡大一统（RP战斗流程/D20真实比例检定/结算/战利品+60+标签与裸文本事件兜底美化）",
   "cdnRef": "main",
   "files": {
     "mediaPatch": "live/media-patch.json",
@@ -12,13 +12,13 @@
   },
   "scripts": {
     "wm94-terminal": {
-      "version": "2.55",
+      "version": "2.56",
       "path": "live/scripts/wm94-terminal.js",
-      "sha256": "8648c9329ab5f268b0365fee866605740fc64324fc3d55b68436f822187e8c78",
-      "bytes": 1537194
+      "sha256": "2473dbb98fe6a4c797168b7926d43bb55c9d8c4bd08b4771d7817cd6680425a3",
+      "bytes": 1546848
     },
     "wm94-estate-game": {
-      "version": "2.55",
+      "version": "2.56",
       "path": "live/scripts/wm94-estate-game.js",
       "sha256": "db52f8bbaefaafada2bec29f352859bdc81515697b85741ea8ab995f531f722b",
       "bytes": 355056
