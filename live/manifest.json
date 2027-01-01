@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "cardVersion": "2.58",
-  "revision": "20270101-1752",
-  "releaseNotes": "v2.58 彻底修复云端热更新（不可变提交SHA消除jsDelivr旧缓存＋局域网手机纯JS SHA-256校验＋无缝保留设置页重载）＋新增顶栏提示灯与5层热更体检可视化面板",
-  "cdnRef": "ffdd52d",
+  "revision": "20270101-1755",
+  "releaseNotes": "v2.58 彻底修复云端热更新（不可变提交SHA消除jsDelivr旧缓存＋LF规范化消除Windows CRLF哈希失配＋局域网手机纯JS SHA-256校验＋无缝保留设置页重载）＋新增顶栏提示灯与5层热更体检可视化面板",
+  "cdnRef": "8f73746",
   "wbEntryNames": [
     "⚙️魔女手账正文插画规则（已实装：江涵73张）",
     "全民魔女·双轨战斗与队友协战控制器",
@@ -20,14 +20,14 @@
     "wm94-terminal": {
       "version": "2.58",
       "path": "live/scripts/wm94-terminal.js",
-      "sha256": "8d5e6c36073581621090b00b5b1047977240acebd6953918ca99838f9f5e77c3",
-      "bytes": 1558540
+      "sha256": "f77dc4e5fabcafe61987e8c3d5797fc3e5f997c8d6d38dec7a1adce697724625",
+      "bytes": 1549465
     },
     "wm94-estate-game": {
       "version": "2.58",
       "path": "live/scripts/wm94-estate-game.js",
-      "sha256": "db52f8bbaefaafada2bec29f352859bdc81515697b85741ea8ab995f531f722b",
-      "bytes": 355056
+      "sha256": "e321626d7f63491b1ce46c35336df7f4433b27ccb7bac65c36bb616dd15f9922",
+      "bytes": 350501
     }
   }
 }
