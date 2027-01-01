@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
   "cardVersion": "2.54",
-  "revision": "20270101-1456",
-  "releaseNotes": "2.54：程雨新版6立绘+正文特写头像全链路换新（支持老档热更）；空岛庭院v3.1全量UX升级（全岛按钮与晴昼Gal谈心防酒馆主题串色、居中防卡死倒计时提示横幅、顶右精致星月切角切时段胶囊释放底部空间、AP耗尽引导条、货架计数修复、缺料一键补齐与最爱赠礼置顶）。",
+  "revision": "20270101-1501",
+  "releaseNotes": "2.54：程雨新版6立绘+正文特写头像全链路换新；正文CG规则升级（单角色每轮2-3张、多角色各1张）；空岛庭院v3.1全量UX升级（全岛防主题串色、居中防卡死倒计时提示、顶右精致星月胶囊、手机端通透立绘+纯赏模式、货架计数修复、一键补齐缺料、最爱赠礼置顶）。",
   "cdnRef": "main",
   "files": {
     "mediaPatch": "live/media-patch.json",
@@ -20,8 +20,8 @@
     "wm94-estate-game": {
       "version": "2.54",
       "path": "live/scripts/wm94-estate-game.js",
-      "sha256": "16ac3dfc4adfd565f51a503800fd35e44a72596b3eec7e6ff1907a4165d0fbfe",
-      "bytes": 351074
+      "sha256": "240b218c1bd4551af2532a47bef789d55f11016eb6cc41463f52c10b9872ffec",
+      "bytes": 352895
     }
   }
 }
