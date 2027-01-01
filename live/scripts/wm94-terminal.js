@@ -5441,6 +5441,10 @@
   function unitStatuses(u){
     var out = [], w = woundOf(u);
     if (u.isEnemy) {
+      var rkBadge = enemyRankTier(u);
+      if (rkBadge.id === 'boss') out.push({ icon: '👑', name: '统帅AI·首领', cls: 'is-w2', desc: '首领级战术智商：残盾主动重撑护盾与魔障；总盾血≤55%触发一次「二阶段魔导回流」；洞察你连用同系元素会切元素偏盾并放克制法术反打；识破防御架势、集火残血并压制满三星印爆发！' });
+      else if (rkBadge.id === 'elite') out.push({ icon: '🧠', name: '战术AI·精英', cls: 'is-mech', desc: '精英级战术智商：护盾告急时主动运蓝回盾；连吃同系法术会展开元素偏盾并施放克制法术反击；会识破防御架势改用破甲抽蓝，并优先集火破盾目标。' });
+      else if (rkBadge.id === 'special') out.push({ icon: '◈', name: '诡谲AI·异象', cls: 'is-reflect', desc: '特殊异象智商：擅长高频换频偏盾、噬魔抽蓝、展开反伤壳与退条打乱你积攒星印的节奏。' });
       if (u.charging) out.push({ icon: '⚠', name: '蓄力必杀中!', cls: 'is-charge', desc: '正在蓄力【' + (u.chargeMove || '终式') + '】，下动将轰出 1.65× 高危重击！用「解除魔法·反制 / 满三星印 / 命中弱点 / 防御架势反震 / 冻结致盲」均可击溃并触发 2 轮破防失衡（受击+35%·魔抗减半）！' });
       if ((u.exposed || 0) > 0) out.push({ icon: '💥', name: '破防失衡·' + u.exposed + '轮', cls: 'is-break', desc: '破防窗口：受击伤害 +35%、魔抗减半、同招适应暂时失效，快趁机灌注爆发！' });
       if ((u.barrier || 0) > 0) out.push({ icon: '◈', name: '魔障×' + u.barrier, cls: 'is-mech', desc: '多层魔障剩余 ' + u.barrier + ' 层：期间受击减伤 45%。普通命中剥 1 层，连击/穿透/三星印/解除魔法剥 2 层；剥光立刻震退 18% AP 并破防 1 轮！' });
@@ -6084,9 +6088,46 @@
     if (/贯穿|碎盾|破甲|穿刺|撕裂/.test(txt)) fl.push('pierce');
     return fl;
   }
+  var ELEM_COUNTER_SPEC = {
+    '冰': { counterElem: '火', move: '炽焰熔霜反制', vfx: 'fire', sfx: 'vfx_fire', hint: '火' },
+    '火': { counterElem: '冰', move: '极寒灭火反制', vfx: 'ice', sfx: 'vfx_ice', hint: '冰/水' },
+    '雷': { counterElem: '冰', move: '绝地霜风反制', vfx: 'ice', sfx: 'vfx_ice', hint: '冰/风' },
+    '暗': { counterElem: '光', move: '圣辉净蚀反制', vfx: 'holy', sfx: 'vfx_holy', hint: '光/火' }
+  };
+
+  function chooseEnemyTarget(en, alive, allowBypassGuard){
+    if (!alive || !alive.length) return null;
+    var rk = enemyRankTier(en).id;
+    var guardHero = alive.filter(function(a){ return a.guardActive; })[0];
+    if (guardHero && !allowBypassGuard) return guardHero;
+    if (rk === 'normal') return alive[Math.floor(Math.random() * alive.length)];
+    /* 精英 / 首领 / 特殊异象：优先锁定护盾破裂、残血或满3星印高威胁目标 */
+    var best = alive[0], bestScore = -999;
+    alive.forEach(function(a){
+      var sc = 0;
+      if (totalShieldOf(a) <= 0) sc += 55;
+      else if (a.shMax > 0 && totalShieldOf(a) / a.shMax < 0.35) sc += 26;
+      if (a.hpMax > 0 && a.hp / a.hpMax < 0.55) sc += 32;
+      if ((a.seals || 0) >= 3) sc += (rk === 'boss' || rk === 'special') ? 38 : 18;
+      if (a.guardActive) sc -= 24;
+      sc += Math.random() * 14;
+      if (sc > bestScore) { bestScore = sc; best = a; }
+    });
+    return best;
+  }
+
   function pickEnemyIntent(e){
     var moves = (e.moves && e.moves.length) ? e.moves : ['魔导飞弹', '基础法师护甲'];
     var specs = e.moveSpecs || {};
+    var rk = enemyRankTier(e).id;
+    var isSmart = (rk === 'elite' || rk === 'boss' || rk === 'special');
+    var aliveAllies = (typeof S !== 'undefined' && S && Array.isArray(S.allies))
+      ? S.allies.filter(function(a){ return !isAllyOut(a); })
+      : [];
+    var hasGuardAlly = aliveAllies.some(function(a){ return a.guardActive; });
+    var hasFullSealAlly = aliveAllies.some(function(a){ return (a.seals || 0) >= 3; });
+    var hasBareAlly = aliveAllies.some(function(a){ return totalShieldOf(a) <= 0 && !a.guardActive; });
+
     function isShMove(m){
       var sp = specs[m];
       if (sp && (sp.类型 === '护盾' || sp.类型 === '辅助')) return true;
@@ -6094,19 +6135,100 @@
     }
     var atkMoves = moves.filter(function(m){ return !isShMove(m); });
     var shMoves = moves.filter(isShMove);
-    if (e.hasCharge && !e.charging && (e.chargeCd || 0) <= 0 && Math.random() < 0.56) {
+
+    /* 1. 精英 / 首领 / 特殊异象：局势主动回盾与重塑魔甲（有蓝、冷却就绪、限次防拖沓） */
+    var maxReforms = rk === 'boss' ? 3 : (rk === 'elite' ? 2 : (rk === 'special' ? 2 : 0));
+    var shRatio = (e.shMax > 0) ? (totalShieldOf(e) / e.shMax) : 1;
+    if (isSmart && maxReforms > 0 && (e.reformUses || 0) < maxReforms && (e.shieldCd || 0) <= 0 && (e.mp || 0) >= 120) {
+      var lowThresh = rk === 'boss' ? 0.45 : 0.40;
+      if (e.sh <= 0 || shRatio < lowThresh) {
+        var rPct = rk === 'boss' ? 0.28 : 0.22;
+        var rVal = Math.max(220, Math.round((e.shMax || 900) * rPct));
+        var rName = shMoves[0] || (rk === 'boss' ? '统帅魔导回流盾' : '应急重塑魔甲');
+        return { move: rName, type: 'reform_shield', value: rVal, flavors: [], aiNote: '危局运蓝回盾' };
+      }
+    }
+
+    /* 2. 精英 / 首领 / 特殊异象：法术元素克制调谐（玩家连用同系元素 ≥2 次时反制！） */
+    var recentElem = e.lastHitElem || '';
+    if (isSmart && recentElem && ELEM_COUNTER_SPEC[recentElem] && (e.elemHitStreak || 0) >= 2 && (e.elemAdaptCd || 0) <= 0 && !(e.exposed > 0)) {
+      var cSpec = ELEM_COUNTER_SPEC[recentElem];
+      var cMult = rk === 'boss' ? 1.18 : 1.06;
+      return {
+        move: cSpec.move,
+        type: 'elem_counter',
+        targetElem: recentElem,
+        counterSpec: cSpec,
+        value: Math.round((e.atk || 320) * cMult),
+        flavors: rk === 'boss' ? ['pierce'] : [],
+        aiNote: '克制' + recentElem + '系反打'
+      };
+    }
+
+    /* 3. 精英 / 首领 / 特殊异象：识破我方【魔导架势】避免白撞减伤，改用破架势/抽蓝/蓄力 */
+    if (isSmart && hasGuardAlly && !e.charging) {
+      var feintChance = rk === 'boss' ? 0.85 : (rk === 'special' ? 0.75 : 0.65);
+      if (Math.random() < feintChance) {
+        if (e.hasCharge && (e.chargeCd || 0) <= 0 && Math.random() < 0.40) {
+          var baseFinG = atkMoves[0] || moves[0] || '高环毁灭法术';
+          return { move: baseFinG + '·蓄能终式', type: 'charge', value: Math.round((e.atk || 300) * 2.15), flavors: parseEnemyMoveFlavor(baseFinG, specs[baseFinG]), aiNote: '避开架势·蓄势' };
+        }
+        return {
+          move: rk === 'boss' ? '破防魔网震慑' : '裂势噬魔穿刺',
+          type: 'guard_feint',
+          value: Math.round((e.atk || 300) * (rk === 'boss' ? 0.82 : 0.72)),
+          flavors: ['drain', 'knock'],
+          aiNote: '识破防御架势'
+        };
+      }
+    }
+
+    /* 4. 首领 / 特殊异象：察觉我方满 3 星印准备爆发，抢先震退行动条/抽蓝打乱节奏 */
+    if ((rk === 'boss' || rk === 'special') && hasFullSealAlly && (e.disruptCd || 0) <= 0 && Math.random() < 0.60) {
+      return {
+        move: rk === 'boss' ? '星轨扰流·威压震慑' : '异频噬魔脉冲',
+        type: 'attack',
+        value: Math.round((e.atk || 300) * 0.96),
+        flavors: ['knock', 'drain'],
+        aiNote: '压制满星印爆发',
+        setDisruptCd: 3
+      };
+    }
+
+    /* 5. 高危蓄力决策（有残盾斩杀机会时精英/首领优先直接收割，而非拖延蓄力） */
+    if (e.hasCharge && !e.charging && (e.chargeCd || 0) <= 0 && !(isSmart && hasBareAlly && Math.random() < 0.65) && Math.random() < (rk === 'boss' ? 0.52 : 0.46)) {
       var baseFin = atkMoves[0] || moves[0] || '高环毁灭法术';
       var fin = baseFin + '·蓄能终式';
       return { move: fin, type: 'charge', value: Math.round((e.atk || 300) * 2.15), flavors: parseEnemyMoveFlavor(baseFin, specs[baseFin]) };
     }
-    if (shMoves.length && (e.shieldCd || 0) <= 0 && e.sh > 0 && e.sh < e.shMax * 0.55 && Math.random() < 0.28) {
+
+    /* 6. 常规外置护盾技能（小怪低概率，精英/首领已优先走上面主动回盾） */
+    if (shMoves.length && (e.shieldCd || 0) <= 0 && e.sh > 0 && e.sh < e.shMax * 0.55 && Math.random() < (isSmart ? 0.34 : 0.18)) {
       var sp = shMoves[Math.floor(Math.random() * shMoves.length)];
-      var spVal = (specs[sp] && Number(specs[sp].威力) > 0) ? Math.round(Number(specs[sp].威力)) : Math.round((e.shMax || 600) * 0.14);
+      var spVal = (specs[sp] && Number(specs[sp].威力) > 0) ? Math.round(Number(specs[sp].威力)) : Math.round((e.shMax || 600) * 0.15);
       return { move: sp, type: 'shield', value: spVal, flavors: [] };
     }
+
+    /* 7. 智能挑选进攻技能（精英/首领在多人时偏爱群攻、对破盾目标偏爱贯穿斩杀） */
     var pool = atkMoves.length ? atkMoves : moves;
     var pick = pool[Math.floor(Math.random() * pool.length)];
-    return { move: pick, type: 'attack', value: Math.round((e.atk || 300) * (0.90 + Math.random() * 0.22)), flavors: parseEnemyMoveFlavor(pick, specs[pick]) };
+    if (isSmart && pool.length > 1) {
+      if (aliveAllies.length >= 2) {
+        var aoePick = pool.filter(function(m){ return parseEnemyMoveFlavor(m, specs[m]).indexOf('aoe') !== -1; })[0];
+        if (aoePick && Math.random() < 0.65) pick = aoePick;
+      } else if (hasBareAlly) {
+        var prcPick = pool.filter(function(m){ return parseEnemyMoveFlavor(m, specs[m]).indexOf('pierce') !== -1; })[0];
+        if (prcPick && Math.random() < 0.70) pick = prcPick;
+      }
+    }
+    var atkMult = hasBareAlly && isSmart ? 1.08 : (0.90 + Math.random() * 0.22);
+    return {
+      move: pick,
+      type: 'attack',
+      value: Math.round((e.atk || 300) * atkMult),
+      flavors: parseEnemyMoveFlavor(pick, specs[pick]),
+      aiNote: (hasBareAlly && isSmart) ? '锁定破盾收割' : ''
+    };
   }
 
   function calcUnitSpd(mpMax, passives, gearBonus){
@@ -6724,6 +6846,10 @@
         if (tIdx === 0 && sealTagOnce) extraTags.push(sealTagOnce);
         if (prof.isAoe && targets.length > 1 && tIdx === 0) extraTags.push('群体扩散0.75×');
         var hitWeak = skillHitsWeakness(sk, en);
+        if (spellElem && (sk.ring || 0) >= 1) {
+          if (en.lastHitElem === spellElem) en.elemHitStreak = (en.elemHitStreak || 1) + 1;
+          else { en.lastHitElem = spellElem; en.elemHitStreak = 1; }
+        }
         var adaptMult = 1.0;
         var freqLocked = false;
         if ((sk.ring || 0) >= 1 && !(en.exposed > 0) && en.lastSpellName === sk.name) {
@@ -7053,6 +7179,8 @@
     if ((en.chargeCd || 0) > 0) en.chargeCd--;
     if ((en.shieldCd || 0) > 0) en.shieldCd--;
     if ((en.reformCd || 0) > 0) en.reformCd--;
+    if ((en.elemAdaptCd || 0) > 0) en.elemAdaptCd--;
+    if ((en.disruptCd || 0) > 0) en.disruptCd--;
     if ((en.burnStacks || 0) > 0) {
       var bDot = Math.max(40, Math.round((en.shMax || 2000) * 0.025 * en.burnStacks));
       var br = applyDamage(en, bDot, true, true, null, 'track', {});
@@ -7145,6 +7273,34 @@
         return;
       }
     }
+    /* 首领专属：【二阶段·魔导回流】（总盾血首次 ≤55% 时触发一次，绝境重撑护盾＋补魔障＋全队压条！） */
+    var rkAct = enemyRankTier(en).id;
+    if (rkAct === 'boss' && !en.phase2Used && !en.charging) {
+      var bCur = totalShieldOf(en) + (en.hp || 0);
+      var bMax = Math.max(1, (en.shMax || 0) + (en.hpMax || 0));
+      if (bCur / bMax <= 0.55) {
+        en.phase2Used = true;
+        var p2Cap = shieldCapOf(en) || en.shMax || 1500;
+        var p2Add = Math.max(300, Math.round((en.shMax || 1500) * 0.28));
+        en.sh = Math.min(Math.max(p2Cap, en.sh + p2Add), (en.shMax || p2Cap));
+        en.barrierMax = Math.max(en.barrierMax || 0, 2);
+        en.barrier = Math.max(en.barrier || 0, 2);
+        en.frostStacks = Math.max(0, (en.frostStacks || 0) - 1);
+        en.burnStacks = Math.max(0, (en.burnStacks || 0) - 1);
+        S.allies.forEach(function(a){ if (!isAllyOut(a)) a.ap = Math.max(0, (a.ap || 0) - 12); });
+        en.vfx = 'magic_circle'; playCombatSfx('vfx_magic_circle');
+        en.pop = { txt: '二阶段回流', tag: '👑 魔障×2 · 护盾+' + fmtNum(p2Add), cls: 'is-heal' };
+        S.logs.push('👑 【首领二阶段·魔导回流！】' + en.name + ' 察觉局势危急，解放核心魔力重撑护盾 +' + fmtNum(p2Add) + '、展开 2 层魔障并震退我方 12% AP！（快用连击/三星印/解除魔法剥障破局！）');
+        en.intent = pickEnemyIntent(en);
+        en.ap = 20;
+        bumpActionRound();
+        return;
+      }
+    }
+    /* 精英 / 首领 / 特殊异象：出手前若未在蓄力落地，根据实时局势重新研判招式！ */
+    if (!en.charging && (rkAct === 'elite' || rkAct === 'boss' || rkAct === 'special')) {
+      en.intent = pickEnemyIntent(en);
+    }
     var intent = en.intent || pickEnemyIntent(en);
     if (en.charging) {
       /* 蓄力终式落地：若我方提前开启防御架势，硬接减半并反震出 2 轮破防失衡！ */
@@ -7185,7 +7341,60 @@
       bumpActionRound();
       return;
     }
-    if (intent.type === 'shield') {
+    if (intent.type === 'reform_shield') {
+      en.shieldCd = 3;
+      en.reformUses = (en.reformUses || 0) + 1;
+      var eRfSp = spendMana(en, Math.round(enemySpellCost(en, false) * 0.85));
+      var rfCap = Math.max(shieldCapOf(en), Math.round((en.shMax || 900) * 0.65));
+      var rfShGain = Math.max(0, Math.min(en.shMax || rfCap, Math.max(en.sh, 0) + intent.value) - Math.max(en.sh, 0));
+      en.sh = Math.min(en.shMax || rfCap, Math.max(0, en.sh) + intent.value);
+      var rfExt = addExtShield(en, Math.round(intent.value * 0.45));
+      var barNote = '';
+      if (rkAct === 'boss') {
+        en.barrierMax = Math.max(en.barrierMax || 0, 2);
+        en.barrier = Math.min(en.barrierMax, (en.barrier || 0) + 1);
+        barNote = ' + 补 1 层魔障';
+      }
+      en.vfx = 'guard'; playCombatSfx('vfx_guard');
+      en.pop = { txt: '+' + fmtNum(rfShGain + rfExt), tag: '🛡 危局回盾' + barNote, cls: 'is-heal' };
+      S.logs.push('🧠 【战术回盾】' + en.name + ' 察觉护盾告急，施展【' + intent.move + '】' + (eRfSp.spent > 0 ? ('（-' + eRfSp.spent + '公仑）') : '') + '，重撑常规护盾 +' + fmtNum(rfShGain) + '、外置护甲 +' + fmtNum(rfExt) + barNote + '！');
+    } else if (intent.type === 'elem_counter') {
+      en.elemAdaptCd = rkAct === 'boss' ? 2 : 3;
+      en.elemHitStreak = 0;
+      var tElem = intent.targetElem || '冰';
+      var cSpecAct = intent.counterSpec || ELEM_COUNTER_SPEC[tElem] || ELEM_COUNTER_SPEC['冰'];
+      en.elemShield = tElem;
+      en.elemShieldBroken = 0;
+      var aliveEC = S.allies.filter(function(a){ return !isAllyOut(a); });
+      if (aliveEC.length) {
+        var tgtEC = chooseEnemyTarget(en, aliveEC, false);
+        spendMana(en, enemySpellCost(en, false));
+        var rEC = applyDamage(tgtEC, Math.max(1, Math.round(intent.value)), true, false, en, 'track', { extraDrain: rkAct === 'boss' ? 0.10 : 0 });
+        setUnitHitPop(en, tgtEC, rEC, { moveName: intent.move, vfx: cSpecAct.vfx, castSfx: cSpecAct.sfx, isCrit: rkAct === 'boss' });
+        en.pop = { txt: '克制' + tElem + '系', tag: '◇ 切元素偏盾·' + tElem, cls: 'is-break' };
+        S.logs.push('🧠 【法术克制反击！】' + en.name + ' 洞察你连用「' + tElem + '」系法术，展开【元素偏盾·' + tElem + '】（同系减伤45%）并反手轰出【' + intent.move + '】击中 ' + tgtEC.name + '，造成 ' + fmtNum(rEC.dealt) + ' 伤害' + dmgTail(rEC) + '！（提示：改用「' + cSpecAct.hint + '」系命中可 ×1.55 击穿破防！）');
+      }
+    } else if (intent.type === 'guard_feint') {
+      var aliveGF = S.allies.filter(function(a){ return !isAllyOut(a); });
+      if (aliveGF.length) {
+        var gTgt = aliveGF.filter(function(a){ return a.guardActive; })[0] || chooseEnemyTarget(en, aliveGF, true);
+        var brokeGuard = !!gTgt.guardActive;
+        gTgt.guardActive = false;
+        spendMana(en, Math.round(enemySpellCost(en, false) * 0.8));
+        var rGF = applyDamage(gTgt, Math.max(1, Math.round(intent.value)), true, false, en, 'track', { extraDrain: 0.10 });
+        var gfNotes = [];
+        if (brokeGuard) gfNotes.push('震散魔导架势');
+        if (gTgt.mpMax > 0) {
+          var gfMp = Math.min(gTgt.mp || 0, Math.max(25, Math.round(gTgt.mpMax * 0.045)));
+          if (gfMp > 0) { spendMana(gTgt, gfMp); gfNotes.push('噬魔抽蓝-' + fmtNum(gfMp)); }
+        }
+        gTgt.ap = Math.max(0, (gTgt.ap || 0) - 14);
+        gfNotes.push('退条-14%AP');
+        setUnitHitPop(en, gTgt, rGF, { moveName: intent.move, vfx: 'arcane', castSfx: 'vfx_arcane' });
+        en.pop = { txt: '识破架势', tag: '🧠 战术拆招', cls: 'is-hurt' };
+        S.logs.push('🧠 【识破防御架势！】' + en.name + ' 没有盲撞减伤，改施【' + intent.move + '】击中 ' + gTgt.name + '，造成 ' + fmtNum(rGF.dealt) + ' 伤害〔' + gfNotes.join(' · ') + '〕' + dmgTail(rGF) + '！');
+      }
+    } else if (intent.type === 'shield') {
       en.shieldCd = 2;
       var eShSp = spendMana(en, Math.round(enemySpellCost(en, false) * 0.75));
       var eExt = addExtShield(en, intent.value);
@@ -7193,11 +7402,12 @@
       en.pop = { txt: '+' + fmtNum(eExt), tag: '◈ 外置护盾 ◈', cls: 'is-heal' };
       S.logs.push('🛡 ' + en.name + ' 施展【' + intent.move + '】' + (eShSp.spent > 0 ? ('（-' + eShSp.spent + '公仑）') : '') + '，构筑 +' + fmtNum(eExt) + ' 外置护甲。');
     } else {
+      if (intent.setDisruptCd) en.disruptCd = intent.setDisruptCd;
       var alive = S.allies.filter(function(a){ return !isAllyOut(a); });
       if (!alive.length) return;
       var flvs = Array.isArray(intent.flavors) ? intent.flavors : [];
       var isAoeMove = flvs.indexOf('aoe') !== -1;
-      var targetsA = isAoeMove ? alive : [alive[Math.floor(Math.random() * alive.length)]];
+      var targetsA = isAoeMove ? alive : [chooseEnemyTarget(en, alive, false)];
       spendMana(en, enemySpellCost(en, false));
       var baseEdmg = Math.max(1, Math.round(intent.value * (isAoeMove && targetsA.length > 1 ? 0.75 : 1.0)));
       var hasPierce = flvs.indexOf('pierce') !== -1;
@@ -7208,6 +7418,7 @@
         else if (r.noSmoke) { setUnitHitPop(en, tgt, r, { moveName: intent.move, vfx: eFx.vfx, castSfx: tIdxA === 0 ? eFx.sfx : '' }); S.logs.push('💨 ' + en.name + ' 的【' + intent.move + '】不足护盾1%，有烟无伤。'); }
         else {
           var flNotes = [];
+          if (intent.aiNote) flNotes.push(intent.aiNote);
           /* 抽蓝：命中常规盾/本体额外抽 4% 公仑，被外盾全吃则 0 抽蓝！ */
           if (flvs.indexOf('drain') !== -1 && (r.shHit > 0 || r.hpHit > 0) && tgt.mpMax > 0) {
             var dMp = Math.min(tgt.mp || 0, Math.max(20, Math.round(tgt.mpMax * 0.04)));
