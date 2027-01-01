@@ -1,9 +1,15 @@
 {
   "schemaVersion": 2,
-  "cardVersion": "2.57",
-  "revision": "20270101-1718",
-  "releaseNotes": "v2.57 魔导盘交互 D20 检定明确分轨（DC≤15 正文水晶卡流畅一轮过 / DC≥16 关键高危检定强制停笔拉起魔导盘亲手掷骰，且仅填检定名称也能防漏自动弹盘）",
-  "cdnRef": "main",
+  "cardVersion": "2.58",
+  "revision": "20270101-1752",
+  "releaseNotes": "v2.58 彻底修复云端热更新（不可变提交SHA消除jsDelivr旧缓存＋局域网手机纯JS SHA-256校验＋无缝保留设置页重载）＋新增顶栏提示灯与5层热更体检可视化面板",
+  "cdnRef": "ffdd52d",
+  "wbEntryNames": [
+    "⚙️魔女手账正文插画规则（已实装：江涵73张）",
+    "全民魔女·双轨战斗与队友协战控制器",
+    "正文与卡片输出格式（强约束）",
+    "[mvu_update]变量更新规则"
+  ],
   "files": {
     "mediaPatch": "live/media-patch.json",
     "audioPatch": "live/audio-patch.json",
@@ -12,13 +18,13 @@
   },
   "scripts": {
     "wm94-terminal": {
-      "version": "2.57",
+      "version": "2.58",
       "path": "live/scripts/wm94-terminal.js",
-      "sha256": "e5834322bdd32de7dd1662641a63c8cb6185aae2e6414329f6b90e8b761f24ce",
-      "bytes": 1547028
+      "sha256": "8d5e6c36073581621090b00b5b1047977240acebd6953918ca99838f9f5e77c3",
+      "bytes": 1558540
     },
     "wm94-estate-game": {
-      "version": "2.57",
+      "version": "2.58",
       "path": "live/scripts/wm94-estate-game.js",
       "sha256": "db52f8bbaefaafada2bec29f352859bdc81515697b85741ea8ab995f531f722b",
       "bytes": 355056
