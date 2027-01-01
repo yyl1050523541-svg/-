@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "description": "BGM 曲库云端热更覆写表（只写需要在线替换/新增的场景曲目；绝不覆盖玩家本地 IndexedDB 自导音频）",
+  "bgm": {}
+}

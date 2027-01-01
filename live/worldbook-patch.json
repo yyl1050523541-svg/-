@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "revision": "wb-2.52-20270101-1412",
+  "entries": [
+    {
+      "uid": 180,
+      "matchPrefix": "⚙️魔女手账正文插画规则",
+      "name": "⚙️魔女手账正文插画规则（已实装：江涵73张）",
+      "enabled": true,
+      "keys": [
+        "江涵",
+        "涵宝"
+      ],
+      "content": "<%_\n// ========== 《全民魔女1994 2.5》魔女手账正文插画 <pic> 调度规则（战斗外触发 · 原生兼容正文阅读器） ==========\n// 图床仓：https://github.com/yyl1050523541-svg/- （jsDelivr CDN 自动多链容错，零内置体积）\n// 已实装角色：江涵（SFW 17类 43张 + 情调前戏 NSFW 11类 30张 = 73张 .webp）\nconst _cgStat = _.cloneDeep(getMessageVar('stat_data', { defaults: {} })) || {};\nconst _cgInBattle = _cgStat && _cgStat.战斗 && _cgStat.战斗.是否战斗中 === true;\nif (!_cgInBattle) {\n_%>\n---\n<插图插入任务规则>\n正文CG插画调度:\n  task: 根据当前剧情画面，在正文标签（<now_plot> / <story> / <content>）内的对应段落间自然插入角色动作/表情插画标签，单角色每轮插入 1～2 张（剧情转折或互动丰富时最多 3 张），两张插图之间至少间隔一段文字。仅可严格复制下方已实装清单中的路径，严禁捏造任何未列出的角色或动作文件名。\n  已实装角色列表:\n    - 江涵\n  rule:\n    - 仅允许为「已实装角色列表」中的角色输出 <pic> 标签，未收录角色一律跳过不输出。\n    - SFW 日常/校园/施法/剧情场景仅使用 SFW 动作列表；亲密/暧昧/温泉/卧榻等情调前戏场景使用 NSFW 动作列表，严禁串用。\n    - 必须原样复制列表中的动作名并保留随机编号宏（如 {{roll: d3}}），酒馆会自动随机抽取对应编号的差分插画。\n    - 剧情无匹配动作时不强行输出，绝不编造不存在的路径。\n  format: |-\n    <pic>${SFW或NSFW}/${角色名}/${动作名}{{roll: dN}}</pic>\n  examples:\n    - \"日常场景，江涵开心微笑 → <pic>SFW/江涵/开心{{roll: d3}}</pic>\"\n    - \"施法场景，江涵释放冰系法术 → <pic>SFW/江涵/施法{{roll: d3}}</pic>\"\n    - \"涵宝抱着账本算账 → <pic>SFW/江涵/精打细算{{roll: d2}}</pic>\"\n    - \"猫灯温泉或夜晚亲密吻 → <pic>NSFW/江涵/亲吻{{roll: d5}}</pic>\"\n  SFW动作列表（17类 · 共43张）:\n    - 开心{{roll: d3}}\n    - 害羞{{roll: d3}}\n    - 得意{{roll: d3}}\n    - 生气{{roll: d3}}\n    - 不爽{{roll: d3}}\n    - 哭泣{{roll: d3}}\n    - 战斗{{roll: d3}}\n    - 通用{{roll: d3}}\n    - 惊讶{{roll: d2}}\n    - 委屈{{roll: d2}}\n    - 互动{{roll: d2}}\n    - 施法{{roll: d3}}\n    - 学院{{roll: d2}}\n    - 夜话{{roll: d2}}\n    - 猫灯{{roll: d2}}\n    - 精打细算{{roll: d2}}\n    - 居家{{roll: d2}}\n  NSFW动作列表（情调与前戏11类 · 共30张）:\n    - 亲吻{{roll: d5}}\n    - 脱衣服{{roll: d4}}\n    - 一起洗澡{{roll: d2}}\n    - 抱着躺床上{{roll: d2}}\n    - 趴在床上{{roll: d3}}\n    - 摸胸{{roll: d4}}\n    - 抱着摸小穴{{roll: d2}}\n    - 掰开小穴{{roll: d2}}\n    - 拥抱{{roll: d2}}\n    - 撒娇{{roll: d2}}\n    - 温泉{{roll: d2}}\n</插图插入任务规则>\n<%_ } _%>\n"
+    }
+  ]
+}

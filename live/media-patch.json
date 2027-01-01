@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "description": "立绘/头像/魔物/地点/空岛云端热更覆写表（留空表示全部沿用卡内默认链接；日后重画如程雨 cheng_yu 时直接在此填新直链并运行 tools/publish_hot_update.py 即可全员秒更）",
+  "portraits": {},
+  "avatars": {},
+  "monsters": {},
+  "locations": {},
+  "estate": {}
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 2,
+  "cardVersion": "2.52",
+  "revision": "20270101-1412",
+  "releaseNotes": "v2.52 正式实装全套云端热更新中心（图库/BGM/正文插画清单/SHA-256校验前端脚本热更 + 手动一键增量同步世界书）",
+  "cdnRef": "main",
+  "files": {
+    "mediaPatch": "live/media-patch.json",
+    "audioPatch": "live/audio-patch.json",
+    "cgCatalog": "live/cg-catalog.json",
+    "worldbookPatch": "live/worldbook-patch.json"
+  },
+  "scripts": {
+    "wm94-terminal": {
+      "version": "2.52",
+      "path": "live/scripts/wm94-terminal.js",
+      "sha256": "a9cd7e383a4ea059c958e4a8ca4802793c8f85d254a14575f7b8b276dc0b8204",
+      "bytes": 1497746
+    },
+    "wm94-estate-game": {
+      "version": "2.52",
+      "path": "live/scripts/wm94-estate-game.js",
+      "sha256": "1574b47b615d619c69114836ccaa3ab37b09b107c0d47802669951089744b604",
+      "bytes": 333115
+    }
+  }
+}
