@@ -5164,8 +5164,9 @@
       var hasFlag = isTruthyCombatFlag(cb.是否战斗中);
       var hasEnemies = Array.isArray(cb.敌方单位) && cb.敌方单位.length > 0;
       var hasMode = normMode === '战术战盘' || normMode === '魔导检定';
-      if (hasFlag || hasEnemies || hasMode) {
-        if (normMode === '魔导检定') {
+      var hasPendingCheck = !!(cb.检定信息 && String(cb.检定信息.检定名称 || '').trim());
+      if (hasFlag || hasEnemies || hasMode || hasPendingCheck) {
+        if (normMode === '魔导检定' || (hasPendingCheck && !hasEnemies && normMode === '无')) {
           return Object.assign({}, r.data, { 战斗: Object.assign({}, cb, { 是否战斗中: true, 模式: '魔导检定' }) });
         }
         if (hasEnemies) {

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "cardVersion": "2.56",
-  "revision": "20270101-1708",
-  "releaseNotes": "v2.56 战斗盘触发全面修复（补齐嵌套敌方数组/RFC6902插入/宽容布尔判别/一键拉起战盘）+ 哈迪斯水晶棱面事件卡大一统（RP战斗流程/D20真实比例检定/结算/战利品+60+标签与裸文本事件兜底美化）",
+  "cardVersion": "2.57",
+  "revision": "20270101-1718",
+  "releaseNotes": "v2.57 魔导盘交互 D20 检定明确分轨（DC≤15 正文水晶卡流畅一轮过 / DC≥16 关键高危检定强制停笔拉起魔导盘亲手掷骰，且仅填检定名称也能防漏自动弹盘）",
   "cdnRef": "main",
   "files": {
     "mediaPatch": "live/media-patch.json",
@@ -12,13 +12,13 @@
   },
   "scripts": {
     "wm94-terminal": {
-      "version": "2.56",
+      "version": "2.57",
       "path": "live/scripts/wm94-terminal.js",
-      "sha256": "2473dbb98fe6a4c797168b7926d43bb55c9d8c4bd08b4771d7817cd6680425a3",
-      "bytes": 1546848
+      "sha256": "e5834322bdd32de7dd1662641a63c8cb6185aae2e6414329f6b90e8b761f24ce",
+      "bytes": 1547028
     },
     "wm94-estate-game": {
-      "version": "2.56",
+      "version": "2.57",
       "path": "live/scripts/wm94-estate-game.js",
       "sha256": "db52f8bbaefaafada2bec29f352859bdc81515697b85741ea8ab995f531f722b",
       "bytes": 355056
