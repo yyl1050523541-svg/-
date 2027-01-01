@@ -1,8 +1,25 @@
 {
   "schemaVersion": 1,
   "description": "立绘/头像/魔物/地点/空岛云端热更覆写表（留空表示全部沿用卡内默认链接；日后重画如程雨 cheng_yu 时直接在此填新直链并运行 tools/publish_hot_update.py 即可全员秒更）",
-  "portraits": {},
-  "avatars": {},
+  "portraits": {
+    "cheng_yu": [
+      "https://cdn.jsdelivr.net/gh/yyl1050523541-svg/-@9130a45/portraits/cheng_yu/01_canon.webp",
+      "https://cdn.jsdelivr.net/gh/yyl1050523541-svg/-@9130a45/portraits/cheng_yu/02_cool_hair_tuck.webp",
+      "https://cdn.jsdelivr.net/gh/yyl1050523541-svg/-@9130a45/portraits/cheng_yu/03_shy_glance_back.webp",
+      "https://cdn.jsdelivr.net/gh/yyl1050523541-svg/-@9130a45/portraits/cheng_yu/04_alluring_skirt_lift.webp",
+      "https://cdn.jsdelivr.net/gh/yyl1050523541-svg/-@9130a45/portraits/cheng_yu/05_wand_poised.webp",
+      "https://cdn.jsdelivr.net/gh/yyl1050523541-svg/-@9130a45/portraits/cheng_yu/06_elegant_cross_step.webp"
+    ]
+  },
+  "avatars": {
+    "cheng_yu": {
+      "name": "程雨",
+      "aliases": [
+        "程讲师"
+      ],
+      "url": "https://cdn.jsdelivr.net/gh/yyl1050523541-svg/-@9130a45/portraits/cheng_yu/07_avatar.webp"
+    }
+  },
   "monsters": {},
   "locations": {},
   "estate": {}

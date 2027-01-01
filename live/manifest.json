@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "cardVersion": "2.53",
-  "revision": "20270101-1423",
-  "releaseNotes": "v2.53 实装4阶分层怪物战术AI（小怪本能/精英战术/首领统帅/特殊异象诡谲：危局运蓝回盾、法术克制反打、识破防御架势、首领二阶段魔导回流、集火破盾收割）",
+  "cardVersion": "2.54",
+  "revision": "20270101-1456",
+  "releaseNotes": "2.54：程雨新版6立绘+正文特写头像全链路换新（支持老档热更）；空岛庭院v3.1全量UX升级（全岛按钮与晴昼Gal谈心防酒馆主题串色、居中防卡死倒计时提示横幅、顶右精致星月切角切时段胶囊释放底部空间、AP耗尽引导条、货架计数修复、缺料一键补齐与最爱赠礼置顶）。",
   "cdnRef": "main",
   "files": {
     "mediaPatch": "live/media-patch.json",
@@ -12,16 +12,16 @@
   },
   "scripts": {
     "wm94-terminal": {
-      "version": "2.53",
+      "version": "2.54",
       "path": "live/scripts/wm94-terminal.js",
-      "sha256": "dab7888b0ffc94ef76f82a6aa315263aff4d918d095f4fc4a1e930af29701a50",
-      "bytes": 1511154
+      "sha256": "1a1968e6d4ce6ce3a7ed136cd20e0006e36b3c4298559033bae50c3ddeabcbb1",
+      "bytes": 1511306
     },
     "wm94-estate-game": {
-      "version": "2.53",
+      "version": "2.54",
       "path": "live/scripts/wm94-estate-game.js",
-      "sha256": "1574b47b615d619c69114836ccaa3ab37b09b107c0d47802669951089744b604",
-      "bytes": 333115
+      "sha256": "16ac3dfc4adfd565f51a503800fd35e44a72596b3eec7e6ff1907a4165d0fbfe",
+      "bytes": 351074
     }
   }
 }
