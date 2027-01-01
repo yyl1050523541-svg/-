@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "cardVersion": "2.54",
-  "revision": "20270101-1501",
-  "releaseNotes": "2.54：程雨新版6立绘+正文特写头像全链路换新；正文CG规则升级（单角色每轮2-3张、多角色各1张）；空岛庭院v3.1全量UX升级（全岛防主题串色、居中防卡死倒计时提示、顶右精致星月胶囊、手机端通透立绘+纯赏模式、货架计数修复、一键补齐缺料、最爱赠礼置顶）。",
+  "cardVersion": "2.55",
+  "revision": "20270101-1629",
+  "releaseNotes": "v2.55 全员67位原著魔女高辨识度OC立绘与正文头像大升级（8位伟大/核心魔女与16位大幅重塑角色纯新替换＋43位风格衔接角色新旧图库追加合并＋陈丽谷独立词条＋66份人物世界书同步更新）",
   "cdnRef": "main",
   "files": {
     "mediaPatch": "live/media-patch.json",
@@ -12,16 +12,16 @@
   },
   "scripts": {
     "wm94-terminal": {
-      "version": "2.54",
+      "version": "2.55",
       "path": "live/scripts/wm94-terminal.js",
-      "sha256": "1a1968e6d4ce6ce3a7ed136cd20e0006e36b3c4298559033bae50c3ddeabcbb1",
-      "bytes": 1511306
+      "sha256": "8648c9329ab5f268b0365fee866605740fc64324fc3d55b68436f822187e8c78",
+      "bytes": 1537194
     },
     "wm94-estate-game": {
-      "version": "2.54",
+      "version": "2.55",
       "path": "live/scripts/wm94-estate-game.js",
-      "sha256": "240b218c1bd4551af2532a47bef789d55f11016eb6cc41463f52c10b9872ffec",
-      "bytes": 352895
+      "sha256": "db52f8bbaefaafada2bec29f352859bdc81515697b85741ea8ab995f531f722b",
+      "bytes": 355056
     }
   }
 }
