@@ -3486,10 +3486,20 @@
     var huApi = (HOST && HOST.__WM94_HOTUPDATE) || window.__WM94_HOTUPDATE;
     if (huApi && typeof huApi.getState === 'function') {
       var hs = huApi.getState();
+      var cmpVerHu = function (a, b) {
+        var pa = String(a || '0').split('.').map(function (x) { return parseInt(x, 10) || 0; });
+        var pb = String(b || '0').split('.').map(function (x) { return parseInt(x, 10) || 0; });
+        for (var i = 0; i < Math.max(pa.length, pb.length); i++) {
+          if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0) ? 1 : -1;
+        }
+        return 0;
+      };
+      var wbBuiltInEff = !!(hs.wbBuiltIn || (hs.wbRevision === 'wb-ca117faf8f' && cmpVerHu(hs.localVersion, '2.57') >= 0));
+      var wbNeedsSync = !!(hs.hasWbUpdate && !wbBuiltInEff);
       var huCard = el('div', 'wt94-ev');
       var barCol = hs.overall === 'error'
         ? 'linear-gradient(180deg,#D84A70,#9A2850)'
-        : ((hs.hasNewCard || hs.hasWbUpdate) ? 'linear-gradient(180deg,#E5A93B,#7A62D8)' : 'linear-gradient(180deg,#28A474,#4B8EE0)');
+        : ((hs.hasNewCard || wbNeedsSync) ? 'linear-gradient(180deg,#E5A93B,#7A62D8)' : 'linear-gradient(180deg,#28A474,#4B8EE0)');
       huCard.style.setProperty('--ev-bar', barCol);
       var huhd = el('div', 'wt94-row');
       huhd.appendChild(el('strong', '', '☁ 云端热更新与版本中心'));
@@ -3499,10 +3509,10 @@
           ? '✕ 连接/校验异常'
           : (hs.appliedScriptCount > 0
             ? ('⬆ 已热更运行 v' + (hs.runningVersion || hs.remoteVersion))
-            : (hs.hasWbUpdate
+            : (wbNeedsSync
               ? ('⚡ 待同步世界书(' + hs.wbEntryCount + '条)')
               : (hs.hasNewCard ? ('✨ 云端新版 v' + hs.remoteVersion) : ('✓ 已是最新 v' + (hs.runningVersion || hs.localVersion))))));
-      huhd.appendChild(el('span', 'wt94-tag' + ((hs.hasNewCard || hs.hasWbUpdate) ? ' is-gold' : ''), verBadge));
+      huhd.appendChild(el('span', 'wt94-tag' + ((hs.hasNewCard || wbNeedsSync) ? ' is-gold' : ''), verBadge));
       huCard.appendChild(huhd);
 
       /* 1. 醒目总状态判定横幅（一眼看清到底更新成功了没有！） */
@@ -3513,10 +3523,10 @@
       } else if (hs.overall === 'error') {
         banCls += ' is-err';
         banTitle = '❌ 本次检查/热更未完全成功：' + (hs.lastErr || (hs.scriptErrors && hs.scriptErrors.join('；')) || '请检查网络后重试');
-      } else if (hs.appliedScriptCount > 0 && !hs.hasWbUpdate) {
+      } else if (hs.appliedScriptCount > 0 && !wbNeedsSync) {
         banCls += ' is-ok';
         banTitle = '🎉 热更新成功！前端模块与图库已无缝升级至云端 v' + hs.remoteVersion + ' 并即时生效！';
-      } else if (hs.hasWbUpdate || hs.hasNewCard) {
+      } else if (wbNeedsSync || hs.hasNewCard) {
         banCls += ' is-pending';
         banTitle = hs.lastActionMsg || ('⚡ 已连上云端 v' + hs.remoteVersion + '：图库补丁已即时生效，下方有待确认项目');
       } else if (hs.lastCheckTs > 0) {
@@ -3605,8 +3615,10 @@
       var wbNamesPreview = (hs.wbEntryNames && hs.wbEntryNames.length)
         ? ('含：' + hs.wbEntryNames.slice(0, 4).join('、'))
         : ('云端共 ' + (hs.wbEntryCount || 0) + ' 条官方规则补丁');
-      if (hs.hasWbUpdate) {
+      if (wbNeedsSync) {
         addHuRow('📖 世界书规则补丁', wbNamesPreview + '（不改动个人私设，支持一键撤销）', '● 待确认 ' + hs.wbEntryCount + ' 条', 'is-warn');
+      } else if (wbBuiltInEff) {
+        addHuRow('📖 世界书规则补丁', '当前卡包已内置最新 ' + (hs.wbEntryCount || 4) + ' 条官方规则（无需重复同步）', '✓ 卡内已最新', 'is-ok');
       } else if (hs.wbEntryCount > 0 && hs.wbSyncedRev) {
         addHuRow('📖 世界书规则补丁', '已同步最新版 ' + hs.wbEntryCount + ' 条官方规则（' + hs.wbSyncedRev + '）', '✓ 已同步', 'is-ok');
       } else {
@@ -3653,7 +3665,7 @@
       huBtns.appendChild(bChk);
 
       if (hs.wbEntryCount > 0) {
-        var bWb = el('button', 'wt94-btn wt94-btn-sm' + (hs.hasWbUpdate ? ' wt94-btn-pri' : ''), hs.hasWbUpdate ? ('📖 一键同步世界书(' + hs.wbEntryCount + '条)') : ('✓ 世界书已同步 · 重刷(' + hs.wbEntryCount + '条)'));
+        var bWb = el('button', 'wt94-btn wt94-btn-sm' + (wbNeedsSync ? ' wt94-btn-pri' : ''), wbNeedsSync ? ('📖 一键同步世界书(' + hs.wbEntryCount + '条)') : ('✓ 世界书已最新 · 强制重刷(' + hs.wbEntryCount + '条)'));
         bWb.type = 'button';
         bWb.onclick = function () {
           var ok = true;
@@ -4329,8 +4341,10 @@
     var huTopSt = (huTopApi && typeof huTopApi.getState === 'function') ? huTopApi.getState() : null;
     var huTip = '';
     if (huTopSt) {
+      var topWbBuiltIn = !!(huTopSt.wbBuiltIn || (huTopSt.wbRevision === 'wb-ca117faf8f' && Number(String(huTopSt.localVersion || '0').replace(/[^0-9.]/g, '')) >= 2.57));
+      var topWbPending = !!(huTopSt.hasWbUpdate && !topWbBuiltIn);
       if (huTopSt.overall === 'error') { gearBtn.appendChild(el('span', 'wp94-hu-dot is-err')); huTip = ' ｜ 热更异常，点击查看'; }
-      else if (huTopSt.hasWbUpdate || huTopSt.hasNewCard) { gearBtn.appendChild(el('span', 'wp94-hu-dot is-warn')); huTip = ' ｜ 发现云端更新 v' + huTopSt.remoteVersion; }
+      else if (topWbPending || huTopSt.hasNewCard) { gearBtn.appendChild(el('span', 'wp94-hu-dot is-warn')); huTip = ' ｜ 发现云端更新 v' + huTopSt.remoteVersion; }
       else if (huTopSt.appliedScriptCount > 0 || huTopSt.appliedMediaCount > 0) { gearBtn.appendChild(el('span', 'wp94-hu-dot is-ok')); huTip = ' ｜ 云端热更已生效'; }
     }
     gearBtn.title = '终端与云端热更新设置（当前：' + apiInfo.detail + huTip + '）';

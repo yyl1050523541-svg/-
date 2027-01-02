@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": "wb-2.62-20270102-1450",
+  "revision": "wb-ca117faf8f",
+  "sinceCardVersion": "2.57",
   "entries": [
     {
       "uid": 180,
