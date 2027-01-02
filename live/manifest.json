@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "cardVersion": "2.61",
-  "revision": "20270102-1112",
-  "releaseNotes": "v2.61 手机端流畅度专项优化（移除 672KB 隐藏 Base64 背景迁至 CDN ＋ 封面无损减重 -886KB ＋ 手机端默认自动启用省电极速去毛玻璃档 ＋ 进卡错峰延迟预热零抢主线程）",
-  "cdnRef": "8d17934",
+  "revision": "20270102-1123",
+  "releaseNotes": "v2.61 手机端流畅度专项优化（移除 672KB 隐藏 Base64 背景迁至 CDN ＋ 封面减重 -886KB ＋ 手机端默认自动省电极速去毛玻璃档 ＋ 进卡错峰预热）＋ 彻底根治 testingcf 清单旧缓存（改用 fastly/cdn/raw 并行取最新版）",
+  "cdnRef": "3c596f8",
   "wbEntryNames": [
     "⚙️魔女手账正文插画规则（已实装：江涵73张）",
     "全民魔女·双轨战斗与队友协战控制器",
