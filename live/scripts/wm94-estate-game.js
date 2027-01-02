@@ -43,6 +43,11 @@
     try {
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 'low';
     } catch (e) {}
+    try {
+      /* 手机端窄屏/触屏默认启「低·省电极速」关毛玻璃与装饰循环动画（玩家仍可在设置页随时切回中/高档） */
+      var isMob = (window.innerWidth || 900) <= 640 || (window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
+      if (isMob) return 'low';
+    } catch (e) {}
     return 'mid';
   }
   function wm94BroadcastFx(lvl) {

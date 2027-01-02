@@ -908,13 +908,6 @@
     }
   },
   "monsters": {},
-  "locations": {
-    "map25d_south_city_day": "https://testingcf.jsdelivr.net/gh/yyl1050523541-svg/-@7ecb0fc/maps/v25d/south_city_day_v25d.webp",
-    "map25d_south_city_night": "https://testingcf.jsdelivr.net/gh/yyl1050523541-svg/-@7ecb0fc/maps/v25d/south_city_night_v25d.webp",
-    "map25d_overseas_day": "https://testingcf.jsdelivr.net/gh/yyl1050523541-svg/-@ea57785/maps/v25d/overseas_day_v25d.webp",
-    "map25d_overseas_night": "https://testingcf.jsdelivr.net/gh/yyl1050523541-svg/-@ea57785/maps/v25d/overseas_night_v25d.webp",
-    "map25d_folded_day": "https://testingcf.jsdelivr.net/gh/yyl1050523541-svg/-@ea57785/maps/v25d/folded_day_v25d.webp",
-    "map25d_folded_night": "https://testingcf.jsdelivr.net/gh/yyl1050523541-svg/-@ea57785/maps/v25d/folded_night_v25d.webp"
-  },
+  "locations": {},
   "estate": {}
 }
