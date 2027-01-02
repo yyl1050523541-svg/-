@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "cardVersion": "2.61",
-  "revision": "20270102-1123",
-  "releaseNotes": "v2.61 手机端流畅度专项优化（移除 672KB 隐藏 Base64 背景迁至 CDN ＋ 封面减重 -886KB ＋ 手机端默认自动省电极速去毛玻璃档 ＋ 进卡错峰预热）＋ 彻底根治 testingcf 清单旧缓存（改用 fastly/cdn/raw 并行取最新版）",
-  "cdnRef": "3c596f8",
+  "cardVersion": "2.62",
+  "revision": "20270102-1450",
+  "releaseNotes": "v2.62 平板小手机自由拖动修复＋小手机/空岛/训练盘点击不回顶＋内置全卡字号调节（防竖排）＋训练战盘手机顶栏美化＋星霜档案折叠美化（正文自定义对白配色与战斗/状态/开场正则同步需导入2.62新卡）",
+  "cdnRef": "6dc147c",
   "wbEntryNames": [
     "⚙️魔女手账正文插画规则（已实装：江涵73张）",
     "全民魔女·双轨战斗与队友协战控制器",
@@ -18,16 +18,16 @@
   },
   "scripts": {
     "wm94-terminal": {
-      "version": "2.61",
+      "version": "2.62",
       "path": "live/scripts/wm94-terminal.js",
-      "sha256": "cedde327191875d9b420c918f8fd2103dbc3b222c9820abb05c931586f8fa913",
-      "bytes": 1172269
+      "sha256": "800d17bc61a1eb055e1683ac82b6db7a40c075de65c7835bd5586a3c99d500bc",
+      "bytes": 1252156
     },
     "wm94-estate-game": {
-      "version": "2.61",
+      "version": "2.62",
       "path": "live/scripts/wm94-estate-game.js",
-      "sha256": "69f50ef4a1f0af0422b54774f9adef696c044e02c9c9669cfb1c228645bdffa6",
-      "bytes": 350857
+      "sha256": "a46dfe77a835da43b52add94049d3057986aeff17bd5e85981fc03eb39fe22d8",
+      "bytes": 352478
     }
   }
 }
