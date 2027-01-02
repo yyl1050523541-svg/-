@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "cardVersion": "2.59",
-  "revision": "20270102-1026",
-  "releaseNotes": "v2.59 全新 2.5D 南城浮空群岛大地图（档位 B）：高精 RPG 城邦地图＋100%像素锁位通透星夜版＋6座核心浮空岛独立透明悬停浮起与鎏金光晕＋12岛坐标精准校准＋全三端 3:2 零裁切与三镜像自动容灾",
-  "cdnRef": "fcf6420",
+  "cardVersion": "2.60",
+  "revision": "20270102-1048",
+  "releaseNotes": "v2.60 全三域 2.5D 大地图史诗大满贯：海外空域（东瀛与猫海）＋折叠空间（异界位面）同步升级为 3:2 高精 RPG 像素锁位昼夜双图＋全 10 座独立悬停浮起浮空岛（全卡累计 16 座互动浮空岛）＋全 22 地标坐标精准校准",
+  "cdnRef": "67c1dd0",
   "wbEntryNames": [
     "⚙️魔女手账正文插画规则（已实装：江涵73张）",
     "全民魔女·双轨战斗与队友协战控制器",
@@ -18,13 +18,13 @@
   },
   "scripts": {
     "wm94-terminal": {
-      "version": "2.59",
+      "version": "2.60",
       "path": "live/scripts/wm94-terminal.js",
-      "sha256": "58b1a5426bf95e5b8262992c431287adcc0f3ca338843ca56636e7a26b3683c9",
-      "bytes": 1549673
+      "sha256": "7bacbed1bb45533f70100583bfa23c7e00aec66080992e01644878b0072ba958",
+      "bytes": 1550089
     },
     "wm94-estate-game": {
-      "version": "2.59",
+      "version": "2.60",
       "path": "live/scripts/wm94-estate-game.js",
       "sha256": "e321626d7f63491b1ce46c35336df7f4433b27ccb7bac65c36bb616dd15f9922",
       "bytes": 350501
