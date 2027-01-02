@@ -4315,8 +4315,22 @@
     main.appendChild(scene);
   }
 
+  var lastEstateTab = '';
   function render() {
     if (!rootEl || !UI.open) return;
+    var sameTab = (UI.tab === lastEstateTab);
+    lastEstateTab = UI.tab;
+    var prevBody = rootEl.querySelector ? rootEl.querySelector('.we94-body') : null;
+    var prevDrawer = rootEl.querySelector ? rootEl.querySelector('.we94-drawer') : null;
+    var prevMain = rootEl.querySelector ? rootEl.querySelector('.we94-main') : null;
+    var prevModal = rootEl.querySelector ? rootEl.querySelector('.we94-modal') : null;
+    var scBody = (sameTab && prevBody) ? prevBody.scrollTop : 0;
+    var scDrawer = (sameTab && prevDrawer) ? prevDrawer.scrollTop : 0;
+    var scMain = prevMain ? prevMain.scrollTop : 0;
+    var scRoot = rootEl.scrollTop || 0;
+    var scOv = overlayEl ? (overlayEl.scrollTop || 0) : 0;
+    var scModal = prevModal ? prevModal.scrollTop : 0;
+
     var sd = getStat();
     var y = ENG.ensureYardState(sd, DATA);
     var eco = sd.经济与资产 || {};
@@ -4326,7 +4340,7 @@
     var maxAp = ENG.calcMaxAp(y, DATA, y.时段);
 
     rootEl.setAttribute('data-tod', y.时段);
-    rootEl.textContent = '';
+    var frag = PD.createDocumentFragment();
 
     /* 1. 顶部鎏金 HUD（含醒目可点击「空岛升阶」与 AP 实时上限！） */
     var hud = el('header', 'we94-hud');
@@ -4442,7 +4456,7 @@
     gR.appendChild(mkBtn('is-sm', 'close', '退出', close));
     hud.appendChild(gR);
     hudElRef = hud;
-    rootEl.appendChild(hud);
+    frag.appendChild(hud);
 
     /* 2. 主舞台：左全景/Gal + 右引导条与 6 大账册 */
     var main = el('div', 'we94-main');
@@ -4482,9 +4496,25 @@
     else renderEdictsTab(body, sd, y);
     drawer.appendChild(body);
     main.appendChild(drawer);
-    rootEl.appendChild(main);
+    frag.appendChild(main);
+    if (typeof rootEl.replaceChildren === 'function') rootEl.replaceChildren(frag);
+    else { rootEl.textContent = ''; rootEl.appendChild(frag); }
 
     renderModals(sd, y);
+
+    function applySavedScrolls() {
+      if (scBody > 0 && body && body.isConnected) body.scrollTop = scBody;
+      if (scDrawer > 0 && drawer && drawer.isConnected) drawer.scrollTop = scDrawer;
+      if (scMain > 0 && main && main.isConnected) main.scrollTop = scMain;
+      if (scRoot > 0 && rootEl && rootEl.isConnected) rootEl.scrollTop = scRoot;
+      if (scOv > 0 && overlayEl && overlayEl.isConnected) overlayEl.scrollTop = scOv;
+      if (scModal > 0 && rootEl) {
+        var nm = rootEl.querySelector('.we94-modal');
+        if (nm) nm.scrollTop = scModal;
+      }
+    }
+    applySavedScrolls();
+    try { requestAnimationFrame(applySavedScrolls); } catch (e) {}
   }
 
   function onOpenEvent(ev) {
