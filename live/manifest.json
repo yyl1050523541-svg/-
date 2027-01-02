@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "cardVersion": "2.60",
-  "revision": "20270102-1048",
-  "releaseNotes": "v2.60 全三域 2.5D 大地图史诗大满贯：海外空域（东瀛与猫海）＋折叠空间（异界位面）同步升级为 3:2 高精 RPG 像素锁位昼夜双图＋全 10 座独立悬停浮起浮空岛（全卡累计 16 座互动浮空岛）＋全 22 地标坐标精准校准",
-  "cdnRef": "67c1dd0",
+  "cardVersion": "2.61",
+  "revision": "20270102-1112",
+  "releaseNotes": "v2.61 手机端流畅度专项优化（移除 672KB 隐藏 Base64 背景迁至 CDN ＋ 封面无损减重 -886KB ＋ 手机端默认自动启用省电极速去毛玻璃档 ＋ 进卡错峰延迟预热零抢主线程）",
+  "cdnRef": "8d17934",
   "wbEntryNames": [
     "⚙️魔女手账正文插画规则（已实装：江涵73张）",
     "全民魔女·双轨战斗与队友协战控制器",
@@ -18,16 +18,16 @@
   },
   "scripts": {
     "wm94-terminal": {
-      "version": "2.60",
+      "version": "2.61",
       "path": "live/scripts/wm94-terminal.js",
-      "sha256": "7bacbed1bb45533f70100583bfa23c7e00aec66080992e01644878b0072ba958",
-      "bytes": 1550089
+      "sha256": "cedde327191875d9b420c918f8fd2103dbc3b222c9820abb05c931586f8fa913",
+      "bytes": 1172269
     },
     "wm94-estate-game": {
-      "version": "2.60",
+      "version": "2.61",
       "path": "live/scripts/wm94-estate-game.js",
-      "sha256": "e321626d7f63491b1ce46c35336df7f4433b27ccb7bac65c36bb616dd15f9922",
-      "bytes": 350501
+      "sha256": "69f50ef4a1f0af0422b54774f9adef696c044e02c9c9669cfb1c228645bdffa6",
+      "bytes": 350857
     }
   }
 }
