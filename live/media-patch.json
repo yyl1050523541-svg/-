@@ -908,6 +908,9 @@
     }
   },
   "monsters": {},
-  "locations": {},
+  "locations": {
+    "map25d_south_city_day": "https://testingcf.jsdelivr.net/gh/yyl1050523541-svg/-@7ecb0fc/maps/v25d/south_city_day_v25d.webp",
+    "map25d_south_city_night": "https://testingcf.jsdelivr.net/gh/yyl1050523541-svg/-@7ecb0fc/maps/v25d/south_city_night_v25d.webp"
+  },
   "estate": {}
 }
